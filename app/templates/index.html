@@ -1,89 +1,119 @@
 {% extends "base.html" %}
-
-{% block title %}ExamPro — Smart Online Examination{% endblock %}
+{% block title %}ExamPro — Online Examination Platform{% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 980px;">
-    <div class="exampro-card p-4 p-md-5 mb-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-            <div>
-                <span class="status-badge status-live mb-2 d-inline-block">Portal Ready</span>
-                <h1 class="h3 fw-bold text-navy mb-1">ExamPro: Smart Online Examination</h1>
-                <p class="text-muted mb-0">
-                    A focused, role-based examination portal for Admins, Teachers, and Students.
+<div class="container" style="max-width: 1120px;">
+    <!-- Dark Tech Hero -->
+    <section class="tech-hero p-4 p-md-5 mb-4">
+        <div class="geo-ring geo-ring-1"></div>
+        <div class="geo-ring geo-ring-2"></div>
+
+        <div class="row align-items-center g-4 position-relative">
+            <div class="col-lg-7">
+                <span class="status-badge status-upcoming mb-3">Academic Assessment System</span>
+                <h1 class="h2 fw-bold mb-3" style="font-size: clamp(1.75rem, 3vw, 2.35rem);">
+                    ExamPro: Structured Online Examinations &amp; Automated Grading
+                </h1>
+                <p class="text-muted mb-4" style="max-width: 540px;">
+                    Manage courses, MCQ question banks, scheduled timed tests, server-side evaluation,
+                    and exportable performance reports from one unified university portal.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.role == 'admin' %}
+                            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary px-4">Open Admin Dashboard</a>
+                        {% elif current_user.role == 'teacher' %}
+                            <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-primary px-4">Open Teacher Dashboard</a>
+                        {% else %}
+                            <a href="{{ url_for('student.dashboard') }}" class="btn btn-primary px-4">Open Student Dashboard</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-primary px-4">Sign In</a>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary px-4">Student Registration</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Examination Console Preview -->
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="exampro-card p-3" style="border-color: rgba(6, 182, 212, 0.35);">
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                        <span class="small fw-semibold"><i class="bi bi-terminal text-info me-1"></i>Examination Engine</span>
+                        <span class="status-badge status-live">Server Verified</span>
+                    </div>
+                    <div class="row g-2 mb-3 text-center">
+                        <div class="col-4">
+                            <div class="stat-box p-2">
+                                <div class="fw-bold" data-count="{{ stats.courses }}">{{ stats.courses }}</div>
+                                <div class="stat-label">Courses</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box p-2">
+                                <div class="fw-bold" data-count="{{ stats.questions }}">{{ stats.questions }}</div>
+                                <div class="stat-label">Questions</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box p-2">
+                                <div class="fw-bold" data-count="{{ stats.tests }}">{{ stats.tests }}</div>
+                                <div class="stat-label">Tests</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="small text-muted d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between p-2 rounded stat-box">
+                            <span>Countdown &amp; Auto-Submit</span>
+                            <span class="text-info fw-semibold">Server UTC</span>
+                        </div>
+                        <div class="d-flex justify-content-between p-2 rounded stat-box">
+                            <span>Question Snapshots</span>
+                            <span class="text-success fw-semibold">Versioned</span>
+                        </div>
+                        <div class="d-flex justify-content-between p-2 rounded stat-box">
+                            <span>Report Exports</span>
+                            <span class="text-info fw-semibold">PDF &amp; Excel</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Role Capabilities -->
+    <div class="row g-3 mb-4 stagger-grid">
+        <div class="col-md-4">
+            <div class="exampro-card card-lift p-4 h-100">
+                <div class="stat-chip mb-3"><i class="bi bi-shield-lock"></i></div>
+                <h2 class="h6 fw-semibold mb-2">Administration</h2>
+                <p class="small text-muted mb-0">
+                    Approve student registrations, manage teacher and student accounts, configure courses, subjects, and session policies.
                 </p>
             </div>
-            <div class="d-flex gap-2">
-                {% if current_user.is_authenticated %}
-                    {% if current_user.role == 'admin' %}
-                        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary">Go to Admin Dashboard</a>
-                    {% elif current_user.role == 'teacher' %}
-                        <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-primary">Go to Teacher Dashboard</a>
-                    {% else %}
-                        <a href="{{ url_for('student.dashboard') }}" class="btn btn-primary">Go to Student Dashboard</a>
-                    {% endif %}
-                {% else %}
-                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Sign In</a>
-                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary">Student Registration</a>
-                {% endif %}
+        </div>
+        <div class="col-md-4">
+            <div class="exampro-card card-lift p-4 h-100">
+                <div class="stat-chip mb-3"><i class="bi bi-journal-code"></i></div>
+                <h2 class="h6 fw-semibold mb-2">Faculty Workspace</h2>
+                <p class="small text-muted mb-0">
+                    Build subject-wise MCQ banks, bulk-import CSVs, schedule tests, publish results, and analyze question accuracy.
+                </p>
             </div>
         </div>
-
-        <hr class="my-4">
-
-        <div class="row g-3 text-center mb-4">
-            <div class="col-6 col-md-3">
-                <div class="stat-box p-3">
-                    <div class="stat-value">{{ stats.courses }}</div>
-                    <div class="stat-label">Courses</div>
-                </div>
+        <div class="col-md-4">
+            <div class="exampro-card card-lift p-4 h-100">
+                <div class="stat-chip mb-3"><i class="bi bi-laptop"></i></div>
+                <h2 class="h6 fw-semibold mb-2">Student Examination</h2>
+                <p class="small text-muted mb-0">
+                    Take timed exams with automatic answer saving, mark-for-review navigation, refresh recovery, and result breakdowns.
+                </p>
             </div>
-            <div class="col-6 col-md-3">
-                <div class="stat-box p-3">
-                    <div class="stat-value">{{ stats.subjects }}</div>
-                    <div class="stat-label">Subjects</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="stat-box p-3">
-                    <div class="stat-value">{{ stats.questions }}</div>
-                    <div class="stat-label">Active Questions</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="stat-box p-3">
-                    <div class="stat-value">{{ stats.tests }}</div>
-                    <div class="stat-label">Tests</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="row g-3">
-            <div class="col-md-4">
-                <div class="border rounded p-3 h-100 bg-white">
-                    <h2 class="h6 fw-semibold text-navy"><i class="bi bi-shield-lock me-1"></i> Admin</h2>
-                    <p class="small text-muted mb-0">Manage users, approve student registrations, configure courses, subjects, and exam settings.</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="border rounded p-3 h-100 bg-white">
-                    <h2 class="h6 fw-semibold text-navy"><i class="bi bi-journal-check me-1"></i> Teacher</h2>
-                    <p class="small text-muted mb-0">Build question banks, import MCQs via CSV, schedule tests, review attempts, and publish results.</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="border rounded p-3 h-100 bg-white">
-                    <h2 class="h6 fw-semibold text-navy"><i class="bi bi-laptop me-1"></i> Student</h2>
-                    <p class="small text-muted mb-0">Take timed exams in a distraction-free interface with autosave, mark-for-review, and published results.</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="alert alert-info mt-4 mb-0 small">
-            <i class="bi bi-info-circle me-1"></i>
-            <strong>Authentication &amp; Admin Portal Active:</strong> Sign in with your role account or register as a new student (pending admin approval).
         </div>
     </div>
+
+    <footer class="border-top pt-3 pb-2 d-flex flex-wrap justify-content-between align-items-center small text-muted">
+        <span>ExamPro — University Examination Management System</span>
+        <span>Built with Flask, SQLAlchemy &amp; Bootstrap 5</span>
+    </footer>
 </div>
 {% endblock %}
-

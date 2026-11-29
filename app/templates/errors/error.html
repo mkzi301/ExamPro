@@ -3,13 +3,12 @@
 {% block title %}{{ code }} — {{ title }} | ExamPro{% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 620px;">
-    <div class="exampro-card p-4 text-center my-5">
-        <div class="display-5 fw-bold text-navy mb-2">{{ code }}</div>
-        <h1 class="h4 mb-2">{{ title }}</h1>
-        <p class="text-muted mb-4">{{ message }}</p>
-        <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-sm">Return to Home</a>
+<div class="container" style="max-width: 540px;">
+    <div class="exampro-card p-5 text-center my-5">
+        <span class="status-badge status-upcoming mb-3">Error {{ code }}</span>
+        <h1 class="h4 fw-bold mb-2">{{ title }}</h1>
+        <p class="text-muted small mb-4">{{ message }}</p>
+        <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-sm px-4">Return to Home</a>
     </div>
 </div>
 {% endblock %}
-

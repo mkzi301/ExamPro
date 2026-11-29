@@ -2,144 +2,153 @@
 {% block title %}Student Dashboard — ExamPro{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
-        <h1 class="h4 fw-bold text-navy mb-0">Student Dashboard</h1>
+        <h1 class="h5 fw-bold mb-0">Student Dashboard</h1>
         <p class="text-muted small mb-0">
             {% if current_user.course %}{{ current_user.course.code }} — {{ current_user.semester.name }}{% endif %}
         </p>
     </div>
 </div>
 
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-4 stagger-grid">
     <div class="col-6 col-md-3">
-        <div class="exampro-card p-3"><div class="stat-label">Live Exams</div><div class="stat-value text-success">{{ stats.live }}</div></div>
+        <div class="exampro-card card-featured card-lift p-3 d-flex align-items-center gap-3">
+            <div class="stat-chip" style="color: var(--ep-success); border-color: rgba(34,197,94,0.3); background: rgba(34,197,94,0.12);"><i class="bi bi-broadcast"></i></div>
+            <div><div class="stat-label">Live Exams</div><div class="stat-value text-success" data-count="{{ stats.live }}">{{ stats.live }}</div></div>
+        </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="exampro-card p-3"><div class="stat-label">Upcoming Exams</div><div class="stat-value">{{ stats.upcoming }}</div></div>
+        <div class="exampro-card card-lift p-3 d-flex align-items-center gap-3">
+            <div class="stat-chip"><i class="bi bi-calendar-event"></i></div>
+            <div><div class="stat-label">Upcoming Exams</div><div class="stat-value" data-count="{{ stats.upcoming }}">{{ stats.upcoming }}</div></div>
+        </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="exampro-card p-3"><div class="stat-label">Completed</div><div class="stat-value">{{ stats.completed }}</div></div>
+        <div class="exampro-card card-lift p-3 d-flex align-items-center gap-3">
+            <div class="stat-chip"><i class="bi bi-check2-square"></i></div>
+            <div><div class="stat-label">Completed</div><div class="stat-value" data-count="{{ stats.completed }}">{{ stats.completed }}</div></div>
+        </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="exampro-card p-3"><div class="stat-label">Published Results</div><div class="stat-value">{{ stats.published_results }}</div></div>
+        <div class="exampro-card card-lift p-3 d-flex align-items-center gap-3">
+            <div class="stat-chip"><i class="bi bi-award"></i></div>
+            <div><div class="stat-label">Published Results</div><div class="stat-value" data-count="{{ stats.published_results }}">{{ stats.published_results }}</div></div>
+        </div>
     </div>
 </div>
 
 <!-- Live Exams -->
-<div class="exampro-card p-3 mb-4">
-    <h2 class="h6 fw-semibold text-navy mb-3">Live Exams</h2>
+<div class="mb-4">
+    <h2 class="h6 fw-semibold mb-3"><i class="bi bi-broadcast text-success me-1"></i>Live Exams</h2>
     {% if live_tests %}
-    <div class="table-responsive">
-        <table class="table table-sm table-hover align-middle mb-0">
-            <thead>
-                <tr><th>Test</th><th>Subject</th><th>Duration</th><th>Marks</th><th>Window (UTC)</th><th>Status</th><th class="text-end">Action</th></tr>
-            </thead>
-            <tbody>
-                {% for t, attempt in live_tests %}
-                <tr>
-                    <td class="fw-medium">{{ t.title }}</td>
-                    <td class="small">{{ t.subject.code }} — {{ t.subject.name }}</td>
-                    <td>{{ t.duration_minutes }} min</td>
-                    <td>{{ t.total_marks }}</td>
-                    <td class="small text-muted">{{ t.start_time.strftime('%Y-%m-%d %H:%M') }} to {{ t.end_time.strftime('%Y-%m-%d %H:%M') }}</td>
-                    <td><span class="status-badge status-live">Live</span></td>
-                    <td class="text-end">
-                        {% if attempt and attempt.status == 'in_progress' %}
-                            <a href="{{ url_for('student.take_exam', attempt_id=attempt.id) }}" class="btn btn-sm btn-warning">Resume Exam</a>
-                        {% else %}
-                            <a href="{{ url_for('student.instructions', test_id=t.id) }}" class="btn btn-sm btn-primary">Start Exam</a>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="row g-3 stagger-grid">
+        {% for t, attempt in live_tests %}
+        <div class="col-md-6 col-xl-4">
+            <div class="exam-card exam-live h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <span class="badge bg-light text-dark border">{{ t.subject.code }}</span>
+                        <span class="status-badge status-live">Live</span>
+                    </div>
+                    <h3 class="h6 fw-semibold mb-1">{{ t.title }}</h3>
+                    <p class="small text-muted mb-2">{{ t.subject.name }}</p>
+                    <div class="small text-muted d-flex gap-3 mb-2">
+                        <span><i class="bi bi-clock me-1"></i>{{ t.duration_minutes }} min</span>
+                        <span><i class="bi bi-award me-1"></i>{{ t.total_marks }} Marks</span>
+                    </div>
+                    <div class="text-muted mb-3" style="font-size: 0.76rem;">
+                        Window: {{ t.start_time.strftime('%Y-%m-%d %H:%M') }} – {{ t.end_time.strftime('%Y-%m-%d %H:%M') }} UTC
+                    </div>
+                </div>
+                <div>
+                    {% if attempt and attempt.status == 'in_progress' %}
+                        <a href="{{ url_for('student.take_exam', attempt_id=attempt.id) }}" class="btn btn-warning btn-sm w-100 fw-semibold">Resume Exam</a>
+                    {% else %}
+                        <a href="{{ url_for('student.instructions', test_id=t.id) }}" class="btn btn-primary btn-sm w-100">Start Exam</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
     </div>
     {% else %}
-    <p class="text-muted small mb-0">No live exams available right now.</p>
+    <div class="exampro-card p-3 text-muted small">No live exams available right now.</div>
     {% endif %}
 </div>
 
 <!-- Upcoming Exams -->
-<div class="exampro-card p-3 mb-4">
-    <h2 class="h6 fw-semibold text-navy mb-3">Upcoming Exams</h2>
+<div class="mb-4">
+    <h2 class="h6 fw-semibold mb-3"><i class="bi bi-calendar-event text-info me-1"></i>Upcoming Exams</h2>
     {% if upcoming_tests %}
-    <div class="table-responsive">
-        <table class="table table-sm align-middle mb-0">
-            <thead>
-                <tr><th>Test</th><th>Subject</th><th>Duration</th><th>Marks</th><th>Starts (UTC)</th><th>Ends (UTC)</th><th>Status</th></tr>
-            </thead>
-            <tbody>
-                {% for t, _a in upcoming_tests %}
-                <tr>
-                    <td class="fw-medium">{{ t.title }}</td>
-                    <td class="small">{{ t.subject.code }} — {{ t.subject.name }}</td>
-                    <td>{{ t.duration_minutes }} min</td>
-                    <td>{{ t.total_marks }}</td>
-                    <td class="small">{{ t.start_time.strftime('%Y-%m-%d %H:%M') }}</td>
-                    <td class="small">{{ t.end_time.strftime('%Y-%m-%d %H:%M') }}</td>
-                    <td><span class="status-badge status-upcoming">Upcoming</span></td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="row g-3 stagger-grid">
+        {% for t, _a in upcoming_tests %}
+        <div class="col-md-6 col-xl-4">
+            <div class="exam-card exam-upcoming h-100">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <span class="badge bg-light text-dark border">{{ t.subject.code }}</span>
+                    <span class="status-badge status-upcoming">Upcoming</span>
+                </div>
+                <h3 class="h6 fw-semibold mb-1">{{ t.title }}</h3>
+                <p class="small text-muted mb-2">{{ t.subject.name }}</p>
+                <div class="small text-muted d-flex gap-3 mb-2">
+                    <span><i class="bi bi-clock me-1"></i>{{ t.duration_minutes }} min</span>
+                    <span><i class="bi bi-award me-1"></i>{{ t.total_marks }} Marks</span>
+                </div>
+                <div class="text-muted" style="font-size: 0.76rem;">
+                    Starts: {{ t.start_time.strftime('%Y-%m-%d %H:%M') }} UTC<br>
+                    Ends: {{ t.end_time.strftime('%Y-%m-%d %H:%M') }} UTC
+                </div>
+            </div>
+        </div>
+        {% endfor %}
     </div>
     {% else %}
-    <p class="text-muted small mb-0">No upcoming exams scheduled.</p>
+    <div class="exampro-card p-3 text-muted small">No upcoming exams scheduled.</div>
     {% endif %}
 </div>
 
 <!-- Completed / Attempted Exams -->
-<div class="exampro-card p-3">
-    <h2 class="h6 fw-semibold text-navy mb-3">Completed &amp; Attempted Exams</h2>
+<div>
+    <h2 class="h6 fw-semibold mb-3"><i class="bi bi-check2-circle text-muted me-1"></i>Completed &amp; Attempted Exams</h2>
     {% if completed_tests %}
-    <div class="table-responsive">
-        <table class="table table-sm align-middle mb-0">
-            <thead>
-                <tr><th>Test</th><th>Subject</th><th>Marks</th><th>End Time (UTC)</th><th>Attempt Status</th><th>Result</th><th class="text-end">Action</th></tr>
-            </thead>
-            <tbody>
-                {% for t, attempt in completed_tests %}
-                <tr>
-                    <td class="fw-medium">{{ t.title }}</td>
-                    <td class="small">{{ t.subject.code }} — {{ t.subject.name }}</td>
-                    <td>{{ t.total_marks }}</td>
-                    <td class="small text-muted">{{ t.end_time.strftime('%Y-%m-%d %H:%M') }}</td>
-                    <td>
+    <div class="row g-3 stagger-grid">
+        {% for t, attempt in completed_tests %}
+        <div class="col-md-6 col-xl-4">
+            <div class="exam-card exam-completed h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <span class="badge bg-light text-dark border">{{ t.subject.code }}</span>
+                        <span class="status-badge status-completed">Completed</span>
+                    </div>
+                    <h3 class="h6 fw-semibold mb-1">{{ t.title }}</h3>
+                    <p class="small text-muted mb-2">{{ t.subject.name }} • {{ t.total_marks }} Marks</p>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
                         {% if attempt %}
                             {% if attempt.status == 'submitted' %}
                                 <span class="status-badge status-live">Submitted</span>
                             {% elif attempt.status == 'timed_out' %}
                                 <span class="status-badge status-pending">Timed Out</span>
                             {% endif %}
-                        {% else %}
-                            <span class="status-badge status-blocked">Not Attempted</span>
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if attempt and attempt.status in ['submitted', 'timed_out'] %}
                             {% if (attempt.result and attempt.result.is_published) or t.results_published %}
                                 <span class="status-badge status-published">Published</span>
                             {% else %}
                                 <span class="status-badge status-pending">Pending Review</span>
                             {% endif %}
                         {% else %}
-                            <span class="text-muted small">-</span>
+                            <span class="status-badge status-blocked">Not Attempted</span>
                         {% endif %}
-                    </td>
-                    <td class="text-end">
-                        {% if attempt and attempt.status in ['submitted', 'timed_out'] and ((attempt.result and attempt.result.is_published) or t.results_published) %}
-                            <a href="{{ url_for('student.view_result', attempt_id=attempt.id) }}" class="btn btn-sm btn-outline-primary">View Result</a>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                    </div>
+                </div>
+                {% if attempt and attempt.status in ['submitted', 'timed_out'] and ((attempt.result and attempt.result.is_published) or t.results_published) %}
+                <a href="{{ url_for('student.view_result', attempt_id=attempt.id) }}" class="btn btn-outline-primary btn-sm w-100">View Result</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
     </div>
     {% else %}
-    <p class="text-muted small mb-0">No completed exams yet.</p>
+    <div class="exampro-card p-3 text-muted small">No completed exams yet.</div>
     {% endif %}
 </div>
 {% endblock %}

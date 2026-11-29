@@ -77,13 +77,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
 const qStats = {{ detail.question_stats | tojson }};
+Chart.defaults.color = "#94A3B8";
+Chart.defaults.borderColor = "#334155";
 new Chart(document.getElementById("qAccuracyChart"), {
     type: "bar",
     data: {
         labels: qStats.map(q => "Q" + q.number),
-        datasets: [{ label: "Accuracy %", data: qStats.map(q => q.accuracy), backgroundColor: "#2563eb" }]
+        datasets: [{ label: "Accuracy %", data: qStats.map(q => q.accuracy), backgroundColor: "#06B6D4", borderRadius: 6 }]
     },
-    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+    options: { animation: { duration: 450 }, responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
 });
 </script>
 {% endif %}

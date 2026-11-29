@@ -2,56 +2,68 @@
 {% block title %}Teacher Dashboard — ExamPro{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
-        <h1 class="h4 fw-bold text-navy mb-0">Teacher Dashboard</h1>
-        <p class="text-muted small mb-0">Manage your question bank, import MCQs, and schedule tests.</p>
+        <h1 class="h5 fw-bold mb-0">Teacher Dashboard</h1>
+        <p class="text-muted small mb-0">Manage your question bank, import MCQs, schedule tests, and publish results.</p>
     </div>
-    <div class="d-flex gap-2">
-        <a href="{{ url_for('teacher.add_question') }}" class="btn btn-sm btn-outline-primary">Add Question</a>
-        <a href="{{ url_for('teacher.import_questions_csv') }}" class="btn btn-sm btn-outline-secondary">Import CSV</a>
-        <a href="{{ url_for('teacher.results') }}" class="btn btn-sm btn-outline-primary">Manage Results</a>
-        <a href="{{ url_for('teacher.create_test') }}" class="btn btn-sm btn-primary">Create Test</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('teacher.add_question') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-plus-lg me-1"></i>Add Question</a>
+        <a href="{{ url_for('teacher.import_questions_csv') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-upload me-1"></i>Import CSV</a>
+        <a href="{{ url_for('teacher.results') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-award me-1"></i>Manage Results</a>
+        <a href="{{ url_for('teacher.create_test') }}" class="btn btn-sm btn-primary"><i class="bi bi-file-earmark-plus me-1"></i>Create Test</a>
     </div>
 </div>
 
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-4 stagger-grid">
     <div class="col-6 col-md-3">
-        <div class="exampro-card p-3">
-            <div class="stat-label">Assigned Subjects</div>
-            <div class="stat-value">{{ stats.subjects }}</div>
+        <div class="exampro-card card-lift p-3 d-flex align-items-center gap-3">
+            <div class="stat-chip"><i class="bi bi-book"></i></div>
+            <div>
+                <div class="stat-label">Assigned Subjects</div>
+                <div class="stat-value" data-count="{{ stats.subjects }}">{{ stats.subjects }}</div>
+            </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="exampro-card p-3">
-            <div class="stat-label">Active Questions</div>
-            <div class="stat-value">{{ stats.questions }}</div>
+        <div class="exampro-card card-featured card-lift p-3 d-flex align-items-center gap-3">
+            <div class="stat-chip"><i class="bi bi-collection"></i></div>
+            <div>
+                <div class="stat-label">Active Questions</div>
+                <div class="stat-value" data-count="{{ stats.questions }}">{{ stats.questions }}</div>
+            </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="exampro-card p-3">
-            <div class="stat-label">Total Tests</div>
-            <div class="stat-value">{{ stats.tests }}</div>
+        <div class="exampro-card card-lift p-3 d-flex align-items-center gap-3">
+            <div class="stat-chip"><i class="bi bi-file-earmark-text"></i></div>
+            <div>
+                <div class="stat-label">Total Tests</div>
+                <div class="stat-value" data-count="{{ stats.tests }}">{{ stats.tests }}</div>
+            </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="exampro-card p-3">
-            <div class="stat-label">Published Tests</div>
-            <div class="stat-value text-success">{{ stats.published_tests }}</div>
+        <div class="exampro-card card-lift p-3 d-flex align-items-center gap-3">
+            <div class="stat-chip" style="color: var(--ep-success); border-color: rgba(34,197,94,0.3); background: rgba(34,197,94,0.12);"><i class="bi bi-broadcast"></i></div>
+            <div>
+                <div class="stat-label">Published Tests</div>
+                <div class="stat-value text-success" data-count="{{ stats.published_tests }}">{{ stats.published_tests }}</div>
+            </div>
         </div>
     </div>
 </div>
 
 <div class="row g-4">
     <div class="col-lg-5">
-        <div class="exampro-card p-3 h-100">
-            <h2 class="h6 fw-semibold text-navy mb-3">Assigned Subjects</h2>
+        <div class="exampro-card p-3 p-md-4 h-100">
+            <h2 class="h6 fw-semibold mb-3">Assigned Subjects</h2>
             {% if subjects %}
             <ul class="list-group list-group-flush small">
                 {% for s in subjects %}
-                <li class="list-group-item px-0 d-flex justify-content-between">
-                    <span><strong>{{ s.code }}</strong> — {{ s.name }}</span>
-                    <span class="text-muted">{{ s.course.code }} / {{ s.semester.name }}</span>
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                    <span><strong class="text-info">{{ s.code }}</strong> — {{ s.name }}</span>
+                    <span class="badge bg-light text-dark border">{{ s.course.code }} / {{ s.semester.name }}</span>
                 </li>
                 {% endfor %}
             </ul>
@@ -62,14 +74,14 @@
     </div>
 
     <div class="col-lg-7">
-        <div class="exampro-card p-3 h-100">
+        <div class="exampro-card p-3 p-md-4 h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h2 class="h6 fw-semibold text-navy mb-0">Recent Tests</h2>
-                <a href="{{ url_for('teacher.tests') }}" class="small text-decoration-none">View all</a>
+                <h2 class="h6 fw-semibold mb-0">Recent Tests</h2>
+                <a href="{{ url_for('teacher.tests') }}" class="small text-decoration-none text-info">View all</a>
             </div>
             {% if recent_tests %}
             <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0">
+                <table class="table table-sm table-hover align-middle mb-0">
                     <thead><tr><th>Title</th><th>Subject</th><th>Marks</th><th>Status</th><th class="text-end">Action</th></tr></thead>
                     <tbody>
                         {% for t in recent_tests %}

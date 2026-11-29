@@ -171,29 +171,31 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
 const chartData = {{ data.charts | tojson }};
+Chart.defaults.color = "#94A3B8";
+Chart.defaults.borderColor = "#334155";
 new Chart(document.getElementById("scoreDistChart"), {
     type: "bar",
     data: {
         labels: ["0-20%", "20-40%", "40-60%", "60-80%", "80-100%"],
-        datasets: [{ label: "Students", data: chartData.score_bins, backgroundColor: "#2563eb" }]
+        datasets: [{ label: "Students", data: chartData.score_bins, backgroundColor: "#06B6D4", borderRadius: 6 }]
     },
-    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    options: { animation: { duration: 450 }, responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
 });
 new Chart(document.getElementById("testAvgChart"), {
     type: "bar",
     data: {
         labels: chartData.test_labels,
-        datasets: [{ label: "Avg %", data: chartData.test_avg_pcts, backgroundColor: "#14284b" }]
+        datasets: [{ label: "Avg %", data: chartData.test_avg_pcts, backgroundColor: "#22D3EE", borderRadius: 6 }]
     },
-    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+    options: { animation: { duration: 450 }, responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
 });
 new Chart(document.getElementById("subjectAvgChart"), {
     type: "bar",
     data: {
         labels: chartData.subject_labels,
-        datasets: [{ label: "Avg %", data: chartData.subject_avg_pcts, backgroundColor: "#0d9488" }]
+        datasets: [{ label: "Avg %", data: chartData.subject_avg_pcts, backgroundColor: "#38BDF8", borderRadius: 6 }]
     },
-    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+    options: { animation: { duration: 450 }, responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
 });
 </script>
 {% endif %}

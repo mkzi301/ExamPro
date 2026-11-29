@@ -2,33 +2,39 @@
 {% block title %}Sign In — ExamPro{% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 440px;">
-    <div class="exampro-card p-4 my-4">
-        <h1 class="h4 fw-bold text-navy mb-1">Sign In to ExamPro</h1>
-        <p class="text-muted small mb-4">Enter your registered email and password.</p>
-
-        <form method="POST" action="{{ url_for('auth.login') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-            <div class="mb-3">
-                <label for="email" class="form-label fw-medium">Email Address</label>
-                <input type="email" class="form-control" id="email" name="email"
-                       value="{{ email|default('') }}" required autofocus>
+<div class="auth-backdrop py-4">
+    <div class="container" style="max-width: 440px;">
+        <div class="exampro-card p-4 p-md-5" style="border-color: rgba(6, 182, 212, 0.3);">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="stat-chip"><i class="bi bi-box-arrow-in-right"></i></span>
+                <div>
+                    <h1 class="h5 fw-bold mb-0">Sign In to ExamPro</h1>
+                    <p class="text-muted small mb-0">Access your role workspace</p>
+                </div>
             </div>
 
-            <div class="mb-3">
-                <label for="password" class="form-label fw-medium">Password</label>
-                <input type="password" class="form-control" id="password" name="password" required>
-            </div>
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <div class="d-flex justify-content-between align-items-center mb-3 small">
-                <a href="{{ url_for('auth.forgot_password') }}" class="text-decoration-none">Forgot password?</a>
-                <a href="{{ url_for('auth.register') }}" class="text-decoration-none">Student registration</a>
-            </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label small fw-medium">Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email"
+                           value="{{ email|default('') }}" placeholder="you@university.edu" required autofocus>
+                </div>
 
-            <button type="submit" class="btn btn-primary w-100">Sign In</button>
-        </form>
+                <div class="mb-3">
+                    <label for="password" class="form-label small fw-medium">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Enter password" required>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4 small">
+                    <a href="{{ url_for('auth.forgot_password') }}" class="text-decoration-none text-info">Forgot password?</a>
+                    <a href="{{ url_for('auth.register') }}" class="text-decoration-none text-info">Student registration</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2">Sign In</button>
+            </form>
+        </div>
     </div>
 </div>
 {% endblock %}
-

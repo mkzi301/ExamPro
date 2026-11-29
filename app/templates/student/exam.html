@@ -4,23 +4,23 @@
 
 {% block content %}
 <div class="container-fluid" style="max-width: 1180px;">
-    <!-- Exam Header Bar -->
+    <!-- Distraction-free Dark Exam Header Bar -->
     <div class="exampro-card p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
-            <h1 class="h5 fw-bold text-navy mb-0">{{ test.title }}</h1>
+            <h1 class="h5 fw-bold mb-0">{{ test.title }}</h1>
             <div class="small text-muted">{{ test.subject.code }} — {{ test.subject.name }} | Total Marks: {{ test.total_marks }}</div>
         </div>
         <div class="d-flex align-items-center gap-3">
             <div id="saveStatus" class="small text-muted">All changes saved</div>
-            <div class="px-3 py-1 rounded bg-light border fw-bold text-navy fs-5" id="timerDisplay">
+            <div class="px-3 py-1 rounded-3 stat-box fw-bold text-info fs-5" id="timerDisplay">
                 --:--
             </div>
-            <button type="button" class="btn btn-danger btn-sm" id="openSubmitModalBtn">Submit Exam</button>
+            <button type="button" class="btn btn-danger btn-sm px-3" id="openSubmitModalBtn">Submit Exam</button>
         </div>
     </div>
 
     <!-- Tab-switch warning notice (monitoring aid only) -->
-    <div id="tabWarningBanner" class="alert alert-warning py-2 small d-none">
+    <div id="tabWarningBanner" class="alert alert-warning ep-alert py-2 small d-none">
         <i class="bi bi-exclamation-triangle me-1"></i>
         <strong>Tab Switch Detected:</strong> Leaving the exam tab has been recorded (Count: <span id="tabSwitchCount">{{ attempt.tab_switch_count }}</span>). Please stay on this screen.
     </div>
@@ -30,11 +30,11 @@
         <div class="col-lg-8">
             <div class="exampro-card p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="fw-semibold text-navy" id="questionHeader">Question 1</span>
-                    <span class="badge bg-light text-dark border" id="questionMarks"></span>
+                    <span class="fw-bold text-info" id="questionHeader">Question 1</span>
+                    <span class="badge bg-light text-dark border px-2 py-1" id="questionMarks"></span>
                 </div>
 
-                <p class="fs-6 mb-4" id="questionText"></p>
+                <p class="fs-6 mb-4" id="questionText" style="line-height: 1.6;"></p>
 
                 <div id="optionsContainer" class="d-flex flex-column gap-2 mb-4"></div>
 
@@ -44,7 +44,7 @@
                         <button type="button" class="btn btn-outline-warning btn-sm" id="markReviewBtn">Mark for Review</button>
                         <button type="button" class="btn btn-outline-secondary btn-sm" id="clearBtn">Clear</button>
                     </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="saveNextBtn">Save &amp; Next</button>
+                    <button type="button" class="btn btn-primary btn-sm px-3" id="saveNextBtn">Save &amp; Next</button>
                 </div>
             </div>
         </div>
@@ -52,8 +52,8 @@
         <!-- Question Navigator -->
         <div class="col-lg-4">
             <div class="exampro-card p-3">
-                <h2 class="h6 fw-semibold text-navy mb-2">Question Navigator</h2>
-                <div class="d-flex flex-wrap gap-2 small mb-3">
+                <h2 class="h6 fw-semibold mb-2">Question Navigator</h2>
+                <div class="d-flex flex-wrap gap-2 small text-muted mb-3">
                     <span><span class="nav-dot dot-answered"></span> Answered</span>
                     <span><span class="nav-dot dot-review"></span> Review</span>
                     <span><span class="nav-dot dot-unanswered"></span> Not Answered</span>
@@ -75,11 +75,11 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title text-navy">Confirm Exam Submission</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h5 class="modal-title fw-bold">Confirm Exam Submission</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body small">
-                <p id="submitSummaryText"></p>
+                <p id="submitSummaryText" class="fw-medium"></p>
                 <p class="text-muted mb-0">Once submitted, you cannot change your answers or re-attempt this test.</p>
             </div>
             <div class="modal-footer">
@@ -94,12 +94,13 @@
 {% block extra_css %}
 <style>
 .nav-dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 3px; }
-.dot-answered, .q-btn-answered { background-color: #dcfce7; border-color: #16a34a; color: #14532d; }
-.dot-review, .q-btn-review { background-color: #fef3c7; border-color: #d97706; color: #78350f; }
-.dot-unanswered, .q-btn-unanswered { background-color: #f1f5f9; border-color: #cbd5e1; color: #334155; }
-.q-btn-current { outline: 2px solid #14284b; font-weight: 700; }
-.option-card { cursor: pointer; border: 1px solid #dce2ec; border-radius: 6px; padding: 0.65rem 0.85rem; }
-.option-card:hover { background-color: #f8fafc; }
+.dot-answered, .q-btn-answered { background-color: rgba(34, 197, 94, 0.18); border-color: #22C55E; color: #4ADE80; }
+.dot-review, .q-btn-review { background-color: rgba(245, 158, 11, 0.18); border-color: #F59E0B; color: #FBBF24; }
+.dot-unanswered, .q-btn-unanswered { background-color: #0F172A; border-color: #334155; color: #94A3B8; }
+.q-btn-current { outline: 2px solid #06B6D4; font-weight: 700; color: #F8FAFC; }
+.option-card { cursor: pointer; background-color: #0F172A; border: 1px solid #334155; border-radius: 8px; padding: 0.75rem 1rem; color: #F8FAFC; transition: background-color 0.15s ease, border-color 0.15s ease; }
+.option-card:hover { background-color: rgba(6, 182, 212, 0.08); border-color: #06B6D4; }
+.option-card:has(input:checked) { background-color: rgba(6, 182, 212, 0.15); border-color: #22D3EE; }
 </style>
 {% endblock %}
 
@@ -115,4 +116,3 @@ window.EXAM_CONFIG = {
 </script>
 <script src="{{ url_for('static', filename='js/exam.js') }}"></script>
 {% endblock %}
-
