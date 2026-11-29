@@ -17,7 +17,8 @@ def create_app(config_name=None):
         else:
             config_name = os.getenv("FLASK_ENV", "development")
 
-    app = Flask(__name__)
+    static_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "public", "static"))
+    app = Flask(__name__, static_folder=static_dir, static_url_path="/static")
     cfg_cls = config_by_name.get(config_name, config_by_name["development"])
     cfg = cfg_cls() if config_name == "production" else cfg_cls
     app.config.from_object(cfg)

@@ -23,7 +23,7 @@ In your Vercel project → **Settings → Environment Variables**, add only the 
 ## 3. Connect GitHub Repository & Deploy to Vercel
 1. Push your repository to GitHub (ensure `.env` and `instance/` are excluded by `.gitignore`).
 2. In Vercel, click **Add New → Project** and import your GitHub repository.
-3. Vercel automatically detects `index.py` and `vercel.json` (which routes all requests to `index.py` and serves `app/static` and `app/templates`).
+3. Vercel automatically detects `index.py` (zero-configuration Flask deployment), serves static assets from `public/static/` at `/static/*` via the edge CDN, and renders `app/templates/`.
 4. Click **Deploy**.
 
 ## 4. Initialize or Migrate Data to PostgreSQL
