@@ -78,7 +78,7 @@ def migrate() -> None:
     try:
         for model in ORDERED_MODELS:
             table_name = model.__tablename__
-            cols = [c.name for c in inspect(model).mapper.column_attrs]
+            cols = [c.key for c in inspect(model).mapper.column_attrs]
             src_rows = src.query(model).all()
             existing_ids = {row[0] for row in dst.query(model.id).all()}
 
