@@ -8,6 +8,7 @@ python-dotenv>=1.0,<2.0
 email-validator>=2.1,<3.0
 reportlab>=4.1,<5.0
 openpyxl>=3.1,<4.0
+psycopg[binary]>=3.1,<4.0
 pytest>=8.0,<9.0
 # Optional: uncomment if switching DATABASE_URL to MySQL 8 later
 # PyMySQL>=1.1,<2.0

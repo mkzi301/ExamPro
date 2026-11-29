@@ -12,6 +12,57 @@ from app.grading import grade_attempt
 from app.models import ExamAttempt, Question, Result, Subject, SystemSetting, Test, TestQuestion, utc_now
 from app.utils import log_activity
 
+
+def _sync_question_to_unattempted_tests(question: Question) -> int:
+    """Sync edits of a bank Question to draft/published tests that have ZERO student attempts."""
+    updated_tests = 0
+    tqs = TestQuestion.query.filter_by(question_id=question.id).all()
+    touched_tests = set()
+    for tq in tqs:
+        test = tq.test
+        if test.status in {"draft", "published"} and len(test.attempts) == 0:
+            tq.question_text_snapshot = question.question_text
+            tq.option_a_snapshot = question.option_a
+            tq.option_b_snapshot = question.option_b
+            tq.option_c_snapshot = question.option_c
+            tq.option_d_snapshot = question.option_d
+            tq.correct_option_snapshot = question.correct_option
+            tq.marks_snapshot = question.marks
+            touched_tests.add(test)
+    for test in touched_tests:
+        if test.status == "published":
+            test.total_marks = sum(item.marks_snapshot for item in test.test_questions)
+        updated_tests += 1
+    return updated_tests
+
+
+def _remove_question_from_unattempted_tests(question: Question) -> int:
+    """Remove deactivated/deleted Question from tests with ZERO attempts; preserve historical tests."""
+    removed_count = 0
+    tqs = TestQuestion.query.filter_by(question_id=question.id).all()
+    touched_tests = set()
+    for tq in tqs:
+        test = tq.test
+        if test.status in {"draft", "published"} and len(test.attempts) == 0:
+            db.session.delete(tq)
+            touched_tests.add(test)
+            removed_count += 1
+        else:
+            # Detach FK so historical snapshot remains intact even if bank question is deleted
+            tq.question_id = None
+
+    db.session.flush()
+    for test in touched_tests:
+        remaining = TestQuestion.query.filter_by(test_id=test.id).order_by(TestQuestion.order_index).all()
+        for idx, item in enumerate(remaining, start=1):
+            item.order_index = idx
+        if test.status == "published":
+            if not remaining:
+                test.status = "draft"
+            else:
+                test.total_marks = sum(item.marks_snapshot for item in remaining)
+    return removed_count
+
 teacher_bp = Blueprint("teacher", __name__, url_prefix="/teacher")
 
 
@@ -188,9 +239,10 @@ def edit_question(question_id):
 
         for key, val in data.items():
             setattr(q, key, val)
+        synced = _sync_question_to_unattempted_tests(q)
         db.session.commit()
-        log_activity("QUESTION_UPDATED", f"Updated question id={q.id}")
-        flash("Question updated. Existing test snapshots remain unchanged.", "success")
+        log_activity("QUESTION_UPDATED", f"Updated question id={q.id} (synced {synced} unattempted test(s))")
+        flash("Question updated and synced to unattempted tests. Tests with existing attempts remain unchanged.", "success")
         return redirect(url_for("teacher.questions"))
 
     return render_template("teacher/question_form.html", subjects=subjects, question=q, form_data={})
@@ -202,10 +254,25 @@ def edit_question(question_id):
 def toggle_question(question_id):
     q = _require_owned_question(question_id)
     q.is_active = not q.is_active
+    if not q.is_active:
+        _remove_question_from_unattempted_tests(q)
     db.session.commit()
     state = "activated" if q.is_active else "deactivated"
     log_activity("QUESTION_TOGGLED", f"Question id={q.id} {state}")
     flash(f"Question {state}.", "info")
+    return redirect(url_for("teacher.questions"))
+
+
+@teacher_bp.route("/questions/<int:question_id>/delete", methods=["POST"])
+@login_required
+@role_required("teacher")
+def delete_question(question_id):
+    q = _require_owned_question(question_id)
+    _remove_question_from_unattempted_tests(q)
+    db.session.delete(q)
+    db.session.commit()
+    log_activity("QUESTION_DELETED", f"Deleted question id={question_id}")
+    flash("Question deleted from Question Bank and removed from unattempted tests.", "info")
     return redirect(url_for("teacher.questions"))
 
 
@@ -422,8 +489,8 @@ def manage_test_questions(test_id):
     unattached_questions = [q for q in available_questions if q.id not in attached_source_ids]
 
     if request.method == "POST":
-        if test.status != "draft":
-            flash("Cannot modify questions on a published or closed test.", "warning")
+        if test.status == "closed" or len(test.attempts) > 0:
+            flash("Cannot modify questions on a closed test or a test that already has student attempts.", "warning")
             return redirect(url_for("teacher.manage_test_questions", test_id=test.id))
 
         mode = request.form.get("mode", "")
@@ -441,6 +508,9 @@ def manage_test_questions(test_id):
                     db.session.add(_snapshot_question(test.id, q, next_index))
                     next_index += 1
                     added += 1
+            db.session.flush()
+            if test.status == "published":
+                test.total_marks = sum(tq.marks_snapshot for tq in test.test_questions)
             db.session.commit()
             flash(f"Added {added} question(s) to test.", "success")
             return redirect(url_for("teacher.manage_test_questions", test_id=test.id))
@@ -475,6 +545,9 @@ def manage_test_questions(test_id):
             for q in picked:
                 db.session.add(_snapshot_question(test.id, q, next_index))
                 next_index += 1
+            db.session.flush()
+            if test.status == "published":
+                test.total_marks = sum(tq.marks_snapshot for tq in test.test_questions)
             db.session.commit()
             flash(f"Randomly added {len(picked)} question(s) to test.", "success")
             return redirect(url_for("teacher.manage_test_questions", test_id=test.id))
@@ -509,12 +582,21 @@ def _snapshot_question(test_id: int, q: Question, order_index: int) -> TestQuest
 @role_required("teacher")
 def remove_test_question(test_id, tq_id):
     test = _require_owned_test(test_id)
-    if test.status != "draft":
-        flash("Cannot remove questions from a published or closed test.", "warning")
+    if test.status == "closed" or len(test.attempts) > 0:
+        flash("Cannot remove questions from a closed test or a test with existing student attempts.", "warning")
         return redirect(url_for("teacher.manage_test_questions", test_id=test.id))
 
     tq = TestQuestion.query.filter_by(id=tq_id, test_id=test.id).first_or_404()
     db.session.delete(tq)
+    db.session.flush()
+    remaining = TestQuestion.query.filter_by(test_id=test.id).order_by(TestQuestion.order_index).all()
+    for idx, item in enumerate(remaining, start=1):
+        item.order_index = idx
+    if test.status == "published":
+        if not remaining:
+            test.status = "draft"
+        else:
+            test.total_marks = sum(item.marks_snapshot for item in remaining)
     db.session.commit()
     flash("Question removed from test.", "info")
     return redirect(url_for("teacher.manage_test_questions", test_id=test.id))

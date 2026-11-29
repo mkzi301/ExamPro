@@ -22,7 +22,7 @@
     </div>
 </div>
 
-{% if test.status == 'draft' %}
+{% if test.status != 'closed' and test.attempts|length == 0 %}
 <div class="row g-4 mb-4">
     <!-- Random by Difficulty -->
     <div class="col-lg-5">
@@ -96,13 +96,13 @@
                     <td><span class="badge bg-light text-dark border">{{ tq.correct_option_snapshot }}</span></td>
                     <td>{{ tq.marks_snapshot }}</td>
                     <td class="text-end">
-                        {% if test.status == 'draft' %}
+                        {% if test.status != 'closed' and test.attempts|length == 0 %}
                         <form method="POST" action="{{ url_for('teacher.remove_test_question', test_id=test.id, tq_id=tq.id) }}" class="d-inline">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
                         </form>
                         {% else %}
-                        <span class="text-muted small">Locked</span>
+                        <span class="text-muted small">Locked (Attempts exist)</span>
                         {% endif %}
                     </td>
                 </tr>

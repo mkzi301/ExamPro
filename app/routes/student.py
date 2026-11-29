@@ -15,6 +15,15 @@ from app.utils import log_activity
 student_bp = Blueprint("student", __name__, url_prefix="/student")
 
 
+@student_bp.after_request
+def add_no_cache_headers(response):
+    """Prevent browser caching of student exam pages and question payloads."""
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    return response
+
+
 def _student_eligible_tests_query():
     """Return published/closed tests matching student's course and semester (if assigned)."""
     query = Test.query.join(Subject).filter(Test.status.in_(["published", "closed"]))

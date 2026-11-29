@@ -2,6 +2,7 @@ import os
 from datetime import datetime, timezone
 from flask import Flask, flash, redirect, render_template, session, url_for
 from flask_login import current_user, logout_user
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import config_by_name
 from app.extensions import csrf, db, login_manager
@@ -11,13 +12,22 @@ from app.models import SystemSetting, User
 def create_app(config_name=None):
     """Application factory for ExamPro."""
     if config_name is None:
-        config_name = os.getenv("FLASK_ENV", "development")
+        if os.getenv("VERCEL") == "1" and not os.getenv("FLASK_ENV"):
+            config_name = "production"
+        else:
+            config_name = os.getenv("FLASK_ENV", "development")
 
     app = Flask(__name__)
-    app.config.from_object(config_by_name.get(config_name, config_by_name["development"]))
+    cfg_cls = config_by_name.get(config_name, config_by_name["development"])
+    cfg = cfg_cls() if config_name == "production" else cfg_cls
+    app.config.from_object(cfg)
 
-    # Ensure instance folder exists for SQLite database
-    os.makedirs(app.instance_path, exist_ok=True)
+    # Respect HTTPS proxy headers on Vercel
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
+
+    # Ensure instance folder exists only when using local SQLite
+    if app.config.get("SQLALCHEMY_DATABASE_URI", "").startswith("sqlite:///"):
+        os.makedirs(app.instance_path, exist_ok=True)
 
     db.init_app(app)
     login_manager.init_app(app)
