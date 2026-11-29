@@ -1,0 +1,91 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}Test Analytics — {{ test.title }} | ExamPro{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 fw-bold text-navy mb-0">{{ test.title }} — Detailed Analytics</h1>
+        <p class="text-muted small mb-0">{{ test.subject.code }} — {{ test.subject.name }} | Submitted Attempts: {{ detail.total_attempts }}</p>
+    </div>
+    <a href="{{ url_for('reports.teacher_reports') }}" class="btn btn-sm btn-outline-secondary">Back to Reports</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="exampro-card p-3 h-100">
+            <h2 class="h6 fw-semibold text-navy mb-3">Question-Wise Accuracy (%)</h2>
+            {% if detail.question_stats %}
+            <canvas id="qAccuracyChart" height="220"></canvas>
+            {% else %}
+            <p class="text-muted small mb-0">No questions attached.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="exampro-card p-3 h-100">
+            <h2 class="h6 fw-semibold text-navy mb-3">Topper / Rank List (Published)</h2>
+            {% if detail.ranked_results %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Rank</th><th>Student</th><th>Score</th><th>%</th></tr></thead>
+                    <tbody>
+                        {% for item in detail.ranked_results %}
+                        <tr>
+                            <td class="fw-bold">#{{ item.rank }}</td>
+                            <td>{{ item.result.student.full_name }}</td>
+                            <td>{{ item.result.final_score }} / {{ item.result.total_marks }}</td>
+                            <td>{{ item.result.percentage }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No published results yet for this test.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="exampro-card p-3">
+    <h2 class="h6 fw-semibold text-navy mb-3">Question-Wise Response Breakdown</h2>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr><th>#</th><th>Question</th><th>Correct</th><th>Incorrect</th><th>Unanswered</th><th>Accuracy</th></tr>
+            </thead>
+            <tbody>
+                {% for q in detail.question_stats %}
+                <tr>
+                    <td>{{ q.number }}</td>
+                    <td>{{ q.question_text }}</td>
+                    <td class="text-success fw-medium">{{ q.correct_count }}</td>
+                    <td class="text-danger">{{ q.incorrect_count }}</td>
+                    <td class="text-muted">{{ q.unanswered_count }}</td>
+                    <td class="fw-semibold">{{ q.accuracy }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if detail.question_stats %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+const qStats = {{ detail.question_stats | tojson }};
+new Chart(document.getElementById("qAccuracyChart"), {
+    type: "bar",
+    data: {
+        labels: qStats.map(q => "Q" + q.number),
+        datasets: [{ label: "Accuracy %", data: qStats.map(q => q.accuracy), backgroundColor: "#2563eb" }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+});
+</script>
+{% endif %}
+{% endblock %}
+

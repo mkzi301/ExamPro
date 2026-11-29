@@ -1,0 +1,39 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}Manage Results — ExamPro{% endblock %}
+
+{% block content %}
+<h1 class="h4 fw-bold text-navy mb-3">Test Results Management</h1>
+
+<div class="exampro-card p-3">
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+                <tr><th>Test</th><th>Subject</th><th>Total Marks</th><th>Submitted Attempts</th><th>Results Status</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for row in test_rows %}
+                <tr>
+                    <td class="fw-medium">{{ row.test.title }}</td>
+                    <td class="small">{{ row.test.subject.code }}</td>
+                    <td>{{ row.test.total_marks }}</td>
+                    <td>{{ row.submitted_count }}</td>
+                    <td>
+                        {% if row.test.results_published %}
+                            <span class="status-badge status-published">Published</span>
+                        {% else %}
+                            <span class="status-badge status-pending">Pending Review</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('teacher.test_results', test_id=row.test.id) }}" class="btn btn-sm btn-outline-primary">Review &amp; Publish</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-3">No tests found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

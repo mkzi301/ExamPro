@@ -1,0 +1,80 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}{% if question %}Edit{% else %}Add{% endif %} Question — ExamPro{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold text-navy mb-0">{% if question %}Edit MCQ Question{% else %}Add MCQ Question{% endif %}</h1>
+    <a href="{{ url_for('teacher.questions') }}" class="btn btn-sm btn-outline-secondary">Back to Question Bank</a>
+</div>
+
+<div class="exampro-card p-4" style="max-width: 780px;">
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-medium">Subject</label>
+                {% set sel_subj = form_data.get('subject_id')|int if form_data.get('subject_id') else (question.subject_id if question else 0) %}
+                <select name="subject_id" class="form-select" required>
+                    <option value="">Select subject...</option>
+                    {% for s in subjects %}
+                    <option value="{{ s.id }}" {% if sel_subj == s.id %}selected{% endif %}>{{ s.code }} — {{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-medium">Difficulty</label>
+                {% set sel_diff = form_data.get('difficulty') or (question.difficulty if question else 'medium') %}
+                <select name="difficulty" class="form-select" required>
+                    <option value="easy" {% if sel_diff == 'easy' %}selected{% endif %}>Easy</option>
+                    <option value="medium" {% if sel_diff == 'medium' %}selected{% endif %}>Medium</option>
+                    <option value="hard" {% if sel_diff == 'hard' %}selected{% endif %}>Hard</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-medium">Marks</label>
+                <input type="number" step="0.5" min="0.5" name="marks" class="form-control"
+                       value="{{ form_data.get('marks') or (question.marks if question else '1') }}" required>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-medium">Question Text</label>
+            <textarea name="question_text" rows="3" class="form-control" required>{{ form_data.get('question_text') or (question.question_text if question else '') }}</textarea>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-medium">Option A</label>
+                <input type="text" name="option_a" class="form-control" value="{{ form_data.get('option_a') or (question.option_a if question else '') }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-medium">Option B</label>
+                <input type="text" name="option_b" class="form-control" value="{{ form_data.get('option_b') or (question.option_b if question else '') }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-medium">Option C</label>
+                <input type="text" name="option_c" class="form-control" value="{{ form_data.get('option_c') or (question.option_c if question else '') }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-medium">Option D</label>
+                <input type="text" name="option_d" class="form-control" value="{{ form_data.get('option_d') or (question.option_d if question else '') }}" required>
+            </div>
+        </div>
+
+        <div class="mb-4" style="max-width: 240px;">
+            <label class="form-label fw-medium">Correct Option</label>
+            {% set sel_opt = form_data.get('correct_option') or (question.correct_option if question else 'A') %}
+            <select name="correct_option" class="form-select" required>
+                <option value="A" {% if sel_opt == 'A' %}selected{% endif %}>Option A</option>
+                <option value="B" {% if sel_opt == 'B' %}selected{% endif %}>Option B</option>
+                <option value="C" {% if sel_opt == 'C' %}selected{% endif %}>Option C</option>
+                <option value="D" {% if sel_opt == 'D' %}selected{% endif %}>Option D</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">{% if question %}Save Changes{% else %}Add Question{% endif %}</button>
+    </form>
+</div>
+{% endblock %}
+

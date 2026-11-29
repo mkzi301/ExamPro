@@ -1,0 +1,117 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}Test Questions — {{ test.title }} | ExamPro{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold text-navy mb-0">{{ test.title }}</h1>
+        <p class="text-muted small mb-0">
+            {{ test.subject.code }} — {{ test.subject.name }} |
+            Configured Total Marks: <strong>{{ test.total_marks }}</strong> |
+            Selected Marks: <strong>{{ selected_marks_sum }}</strong>
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('teacher.tests') }}" class="btn btn-sm btn-outline-secondary">Back to Tests</a>
+        {% if test.status == 'draft' %}
+        <form method="POST" action="{{ url_for('teacher.publish_test', test_id=test.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-success">Publish Test</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if test.status == 'draft' %}
+<div class="row g-4 mb-4">
+    <!-- Random by Difficulty -->
+    <div class="col-lg-5">
+        <div class="exampro-card p-3 h-100">
+            <h2 class="h6 fw-semibold text-navy mb-2">Random Selection by Difficulty</h2>
+            <p class="small text-muted">Randomly picks active unattached questions from {{ test.subject.code }}.</p>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="mode" value="random">
+                <div class="row g-2 mb-3">
+                    <div class="col-4">
+                        <label class="form-label small">Easy</label>
+                        <input type="number" name="easy_count" min="0" value="0" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small">Medium</label>
+                        <input type="number" name="medium_count" min="0" value="0" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small">Hard</label>
+                        <input type="number" name="hard_count" min="0" value="0" class="form-control form-control-sm">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-sm btn-outline-primary w-100">Add Random Questions</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Manual Selection -->
+    <div class="col-lg-7">
+        <div class="exampro-card p-3 h-100">
+            <h2 class="h6 fw-semibold text-navy mb-2">Manual Question Selection</h2>
+            {% if available_questions %}
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="mode" value="manual">
+                <div style="max-height: 240px; overflow-y: auto;" class="border rounded p-2 mb-2">
+                    {% for q in available_questions %}
+                    <div class="form-check small py-1 border-bottom">
+                        <input class="form-check-input" type="checkbox" name="question_ids" value="{{ q.id }}" id="q_{{ q.id }}">
+                        <label class="form-check-label" for="q_{{ q.id }}">
+                            <span class="badge bg-light text-dark border text-capitalize me-1">{{ q.difficulty }}</span>
+                            <span class="badge bg-light text-dark border me-1">{{ q.marks }}m</span>
+                            {{ q.question_text[:100] }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">Add Selected Questions</button>
+            </form>
+            {% else %}
+            <p class="text-muted small mb-0">No more active questions available in {{ test.subject.code }}.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="exampro-card p-3">
+    <h2 class="h6 fw-semibold text-navy mb-3">Attached Question Snapshots ({{ test_questions|length }})</h2>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr><th>#</th><th>Question Snapshot</th><th>Correct</th><th>Marks</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for tq in test_questions %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ tq.question_text_snapshot }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ tq.correct_option_snapshot }}</span></td>
+                    <td>{{ tq.marks_snapshot }}</td>
+                    <td class="text-end">
+                        {% if test.status == 'draft' %}
+                        <form method="POST" action="{{ url_for('teacher.remove_test_question', test_id=test.id, tq_id=tq.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted small">Locked</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-3">No questions attached yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

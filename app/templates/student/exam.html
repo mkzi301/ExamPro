@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% set show_sidebar = false %}
+{% block title %}{{ test.title }} — Examination | ExamPro{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1180px;">
+    <!-- Exam Header Bar -->
+    <div class="exampro-card p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h1 class="h5 fw-bold text-navy mb-0">{{ test.title }}</h1>
+            <div class="small text-muted">{{ test.subject.code }} — {{ test.subject.name }} | Total Marks: {{ test.total_marks }}</div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <div id="saveStatus" class="small text-muted">All changes saved</div>
+            <div class="px-3 py-1 rounded bg-light border fw-bold text-navy fs-5" id="timerDisplay">
+                --:--
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" id="openSubmitModalBtn">Submit Exam</button>
+        </div>
+    </div>
+
+    <!-- Tab-switch warning notice (monitoring aid only) -->
+    <div id="tabWarningBanner" class="alert alert-warning py-2 small d-none">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        <strong>Tab Switch Detected:</strong> Leaving the exam tab has been recorded (Count: <span id="tabSwitchCount">{{ attempt.tab_switch_count }}</span>). Please stay on this screen.
+    </div>
+
+    <div class="row g-3">
+        <!-- Question Area -->
+        <div class="col-lg-8">
+            <div class="exampro-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-semibold text-navy" id="questionHeader">Question 1</span>
+                    <span class="badge bg-light text-dark border" id="questionMarks"></span>
+                </div>
+
+                <p class="fs-6 mb-4" id="questionText"></p>
+
+                <div id="optionsContainer" class="d-flex flex-column gap-2 mb-4"></div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top pt-3">
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="prevBtn">Previous</button>
+                        <button type="button" class="btn btn-outline-warning btn-sm" id="markReviewBtn">Mark for Review</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="clearBtn">Clear</button>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="saveNextBtn">Save &amp; Next</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Navigator -->
+        <div class="col-lg-4">
+            <div class="exampro-card p-3">
+                <h2 class="h6 fw-semibold text-navy mb-2">Question Navigator</h2>
+                <div class="d-flex flex-wrap gap-2 small mb-3">
+                    <span><span class="nav-dot dot-answered"></span> Answered</span>
+                    <span><span class="nav-dot dot-review"></span> Review</span>
+                    <span><span class="nav-dot dot-unanswered"></span> Not Answered</span>
+                </div>
+                <div id="questionGrid" class="d-grid gap-2" style="grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden Submit Form -->
+<form method="POST" action="{{ url_for('student.submit_exam', attempt_id=attempt.id) }}" id="submitExamForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="timed_out" id="timedOutInput" value="0">
+</form>
+
+<!-- Submit Confirmation Modal -->
+<div class="modal fade" id="submitModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-navy">Confirm Exam Submission</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body small">
+                <p id="submitSummaryText"></p>
+                <p class="text-muted mb-0">Once submitted, you cannot change your answers or re-attempt this test.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Continue Exam</button>
+                <button type="button" class="btn btn-danger btn-sm" id="confirmSubmitBtn">Yes, Submit Exam</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.nav-dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 3px; }
+.dot-answered, .q-btn-answered { background-color: #dcfce7; border-color: #16a34a; color: #14532d; }
+.dot-review, .q-btn-review { background-color: #fef3c7; border-color: #d97706; color: #78350f; }
+.dot-unanswered, .q-btn-unanswered { background-color: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+.q-btn-current { outline: 2px solid #14284b; font-weight: 700; }
+.option-card { cursor: pointer; border: 1px solid #dce2ec; border-radius: 6px; padding: 0.65rem 0.85rem; }
+.option-card:hover { background-color: #f8fafc; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.EXAM_CONFIG = {
+    questions: {{ questions_payload | tojson }},
+    remainingSeconds: {{ remaining_seconds }},
+    autosaveUrl: "{{ url_for('student.autosave_answer', attempt_id=attempt.id) }}",
+    tabSwitchUrl: "{{ url_for('student.record_tab_switch', attempt_id=attempt.id) }}",
+    csrfToken: "{{ csrf_token() }}"
+};
+</script>
+<script src="{{ url_for('static', filename='js/exam.js') }}"></script>
+{% endblock %}
+

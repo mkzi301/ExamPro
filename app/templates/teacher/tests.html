@@ -1,0 +1,67 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}Tests — ExamPro{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 fw-bold text-navy mb-0">Tests &amp; Schedules</h1>
+    <a href="{{ url_for('teacher.create_test') }}" class="btn btn-sm btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Create Test
+    </a>
+</div>
+
+<div class="exampro-card p-3">
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Subject</th>
+                    <th>Duration</th>
+                    <th>Marks</th>
+                    <th>Schedule (UTC)</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tests %}
+                <tr>
+                    <td class="fw-medium">{{ t.title }}</td>
+                    <td class="small">{{ t.subject.code }}</td>
+                    <td>{{ t.duration_minutes }} min</td>
+                    <td>{{ t.total_marks }}{% if t.negative_marking_enabled %} <span class="text-muted small">(-{{ t.negative_marks_per_wrong }})</span>{% endif %}</td>
+                    <td class="small text-muted">
+                        {{ t.start_time.strftime('%Y-%m-%d %H:%M') }} to {{ t.end_time.strftime('%Y-%m-%d %H:%M') }}
+                    </td>
+                    <td>
+                        {% if t.status == 'draft' %}
+                            <span class="status-badge status-pending">Draft</span>
+                        {% elif t.status == 'closed' or t.end_time < now %}
+                            <span class="status-badge status-completed">Completed</span>
+                        {% elif t.start_time > now %}
+                            <span class="status-badge status-upcoming">Upcoming</span>
+                        {% else %}
+                            <span class="status-badge status-live">Live</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ url_for('teacher.manage_test_questions', test_id=t.id) }}" class="btn btn-sm btn-outline-primary">
+                            Questions ({{ t.test_questions|length }})
+                        </a>
+                        {% if t.status == 'published' %}
+                        <form method="POST" action="{{ url_for('teacher.close_test', test_id=t.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Close</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-3">No tests created yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

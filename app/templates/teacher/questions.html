@@ -1,0 +1,98 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}Question Bank — ExamPro{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 fw-bold text-navy mb-0">Question Bank</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('teacher.import_questions_csv') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-upload me-1"></i>Import CSV
+        </a>
+        <a href="{{ url_for('teacher.add_question') }}" class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Add Question
+        </a>
+    </div>
+</div>
+
+<div class="exampro-card p-3 mb-3">
+    <form method="GET" action="{{ url_for('teacher.questions') }}" class="row g-2">
+        <div class="col-md-4">
+            <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Search question text...">
+        </div>
+        <div class="col-md-3">
+            <select name="subject_id" class="form-select form-select-sm">
+                <option value="">All Assigned Subjects</option>
+                {% for s in subjects %}
+                <option value="{{ s.id }}" {% if subject_filter == s.id %}selected{% endif %}>{{ s.code }} — {{ s.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="difficulty" class="form-select form-select-sm">
+                <option value="">All Difficulties</option>
+                <option value="easy" {% if difficulty_filter == 'easy' %}selected{% endif %}>Easy</option>
+                <option value="medium" {% if difficulty_filter == 'medium' %}selected{% endif %}>Medium</option>
+                <option value="hard" {% if difficulty_filter == 'hard' %}selected{% endif %}>Hard</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-select form-select-sm">
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Only</option>
+                <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive Only</option>
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All</option>
+            </select>
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="exampro-card p-3">
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Question</th>
+                    <th>Answer</th>
+                    <th>Difficulty</th>
+                    <th>Marks</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for q in questions %}
+                <tr>
+                    <td class="small fw-medium">{{ q.subject.code }}</td>
+                    <td>{{ q.question_text[:90] }}{% if q.question_text|length > 90 %}...{% endif %}</td>
+                    <td><span class="badge bg-light text-dark border">{{ q.correct_option }}</span></td>
+                    <td class="text-capitalize small">{{ q.difficulty }}</td>
+                    <td>{{ q.marks }}</td>
+                    <td>
+                        {% if q.is_active %}
+                            <span class="status-badge status-live">Active</span>
+                        {% else %}
+                            <span class="status-badge status-blocked">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ url_for('teacher.edit_question', question_id=q.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <form method="POST" action="{{ url_for('teacher.toggle_question', question_id=q.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm {% if q.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                                {% if q.is_active %}Deactivate{% else %}Activate{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-3">No questions match the current filter.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

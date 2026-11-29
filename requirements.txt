@@ -1,0 +1,14 @@
+Flask>=3.0,<4.0
+Flask-SQLAlchemy>=3.1,<4.0
+SQLAlchemy>=2.0.30,<2.1
+Flask-Login>=0.6.3,<1.0
+Flask-WTF>=1.2,<2.0
+Werkzeug>=3.0,<4.0
+python-dotenv>=1.0,<2.0
+email-validator>=2.1,<3.0
+reportlab>=4.1,<5.0
+openpyxl>=3.1,<4.0
+pytest>=8.0,<9.0
+# Optional: uncomment if switching DATABASE_URL to MySQL 8 later
+# PyMySQL>=1.1,<2.0
+

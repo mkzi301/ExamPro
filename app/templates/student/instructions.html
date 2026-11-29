@@ -1,0 +1,62 @@
+{% extends "student/base_student.html" %}
+{% block title %}Exam Instructions — {{ test.title }} | ExamPro{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 760px;">
+    <div class="exampro-card p-4">
+        <span class="status-badge status-live mb-2">Live Exam</span>
+        <h1 class="h4 fw-bold text-navy mb-1">{{ test.title }}</h1>
+        <p class="text-muted small mb-3">{{ test.subject.code }} — {{ test.subject.name }}</p>
+
+        <div class="row g-3 mb-4 text-center">
+            <div class="col-4">
+                <div class="stat-box p-2">
+                    <div class="stat-value h5 mb-0">{{ test.duration_minutes }} min</div>
+                    <div class="stat-label">Duration</div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="stat-box p-2">
+                    <div class="stat-value h5 mb-0">{{ question_count }}</div>
+                    <div class="stat-label">Questions</div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="stat-box p-2">
+                    <div class="stat-value h5 mb-0">{{ test.total_marks }}</div>
+                    <div class="stat-label">Total Marks</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert {% if test.negative_marking_enabled %}alert-warning{% else %}alert-light border{% endif %} small mb-3">
+            <strong>Negative Marking:</strong>
+            {% if test.negative_marking_enabled %}
+                Enabled — <strong>{{ test.negative_marks_per_wrong }}</strong> mark(s) will be deducted for each incorrect answer.
+            {% else %}
+                No negative marking for incorrect answers.
+            {% endif %}
+        </div>
+
+        <div class="mb-4">
+            <h2 class="h6 fw-semibold text-navy">Instructions</h2>
+            <div class="border rounded p-3 bg-light small" style="white-space: pre-line;">{{ test.instructions or 'Read each question carefully and submit before time expires.' }}</div>
+        </div>
+
+        <form method="POST" action="{{ url_for('student.start_exam', test_id=test.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="confirm_start" id="confirmStart" required>
+                <label class="form-check-label small fw-medium" for="confirmStart">
+                    I have read and understood the exam instructions and am ready to begin.
+                </label>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Begin Exam</button>
+                <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

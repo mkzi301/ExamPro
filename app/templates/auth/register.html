@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Student Registration — ExamPro{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 560px;">
+    <div class="exampro-card p-4 my-3">
+        <h1 class="h4 fw-bold text-navy mb-1">Student Registration</h1>
+        <p class="text-muted small mb-4">New student accounts require Admin approval before signing in.</p>
+
+        <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-3">
+                <label for="full_name" class="form-label fw-medium">Full Name</label>
+                <input type="text" class="form-control" id="full_name" name="full_name"
+                       value="{{ form_data.get('full_name', '') }}" minlength="2" required>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-7">
+                    <label for="email" class="form-label fw-medium">Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email"
+                           value="{{ form_data.get('email', '') }}" required>
+                </div>
+                <div class="col-md-5">
+                    <label for="enrollment_no" class="form-label fw-medium">Enrollment No.</label>
+                    <input type="text" class="form-control" id="enrollment_no" name="enrollment_no"
+                           value="{{ form_data.get('enrollment_no', '') }}" placeholder="Optional">
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label for="course_id" class="form-label fw-medium">Course</label>
+                    <select class="form-select" id="course_id" name="course_id" required>
+                        <option value="">Select course...</option>
+                        {% for c in courses %}
+                        <option value="{{ c.id }}" {% if form_data.get('course_id') == c.id %}selected{% endif %}>
+                            {{ c.code }} — {{ c.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="semester_id" class="form-label fw-medium">Semester</label>
+                    <select class="form-select" id="semester_id" name="semester_id" required>
+                        <option value="">Select semester...</option>
+                        {% for s in semesters %}
+                        <option value="{{ s.id }}" data-course="{{ s.course_id }}"
+                                {% if form_data.get('semester_id') == s.id %}selected{% endif %}>
+                            {{ s.course.code }} — {{ s.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-2">
+                <div class="col-md-6">
+                    <label for="password" class="form-label fw-medium">Password</label>
+                    <input type="password" class="form-control" id="password" name="password"
+                           minlength="8" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="confirm_password" class="form-label fw-medium">Confirm Password</label>
+                    <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                           minlength="8" required>
+                </div>
+            </div>
+            <div class="form-text mb-3">
+                Minimum 8 characters with uppercase, lowercase, digit, and special character.
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Register as Student</button>
+        </form>
+
+        <div class="text-center mt-3 small">
+            Already registered? <a href="{{ url_for('auth.login') }}" class="text-decoration-none">Sign in here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const courseSel = document.getElementById("course_id");
+const semSel = document.getElementById("semester_id");
+function filterSemesters() {
+    const cid = courseSel.value;
+    Array.from(semSel.options).forEach((opt) => {
+        if (!opt.value) return;
+        const match = !cid || opt.dataset.course === cid;
+        opt.hidden = !match;
+        opt.disabled = !match;
+        if (!match && opt.selected) opt.selected = false;
+    });
+}
+courseSel?.addEventListener("change", filterSemesters);
+if (courseSel) filterSemesters();
+
+document.getElementById("registerForm")?.addEventListener("submit", function (e) {
+    const pwd = document.getElementById("password").value;
+    const confirmPwd = document.getElementById("confirm_password").value;
+    if (pwd !== confirmPwd) {
+        e.preventDefault();
+        alert("Passwords do not match.");
+    }
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,88 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}System Reports — ExamPro{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold text-navy mb-0">System-Wide Reports</h1>
+        <p class="text-muted small mb-0">Overall platform activity, subject summaries, and exports.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('reports.export_pdf', subject_id=subject_id or '', test_id=test_id or '', start_date=start_date, end_date=end_date) }}"
+           class="btn btn-sm btn-outline-danger"><i class="bi bi-file-earmark-pdf me-1"></i>Export PDF</a>
+        <a href="{{ url_for('reports.export_excel', subject_id=subject_id or '', test_id=test_id or '', start_date=start_date, end_date=end_date) }}"
+           class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-excel me-1"></i>Export Excel</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-2"><div class="exampro-card p-3"><div class="stat-label">Students</div><div class="stat-value">{{ system_counts.students }}</div></div></div>
+    <div class="col-6 col-md-2"><div class="exampro-card p-3"><div class="stat-label">Teachers</div><div class="stat-value">{{ system_counts.teachers }}</div></div></div>
+    <div class="col-6 col-md-2"><div class="exampro-card p-3"><div class="stat-label">Subjects</div><div class="stat-value">{{ system_counts.subjects }}</div></div></div>
+    <div class="col-6 col-md-2"><div class="exampro-card p-3"><div class="stat-label">Tests</div><div class="stat-value">{{ system_counts.tests }}</div></div></div>
+    <div class="col-6 col-md-2"><div class="exampro-card p-3"><div class="stat-label">Attempts</div><div class="stat-value">{{ system_counts.attempts }}</div></div></div>
+    <div class="col-6 col-md-2"><div class="exampro-card p-3"><div class="stat-label">Published</div><div class="stat-value">{{ system_counts.published_results }}</div></div></div>
+</div>
+
+<div class="exampro-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('reports.admin_reports') }}" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-medium mb-1">Subject</label>
+            <select name="subject_id" class="form-select form-select-sm">
+                <option value="">All Subjects</option>
+                {% for s in subjects %}
+                <option value="{{ s.id }}" {% if subject_id == s.id %}selected{% endif %}>{{ s.code }} — {{ s.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-medium mb-1">Test</label>
+            <select name="test_id" class="form-select form-select-sm">
+                <option value="">All Tests</option>
+                {% for t in all_tests %}
+                <option value="{{ t.id }}" {% if test_id == t.id %}selected{% endif %}>{{ t.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-medium mb-1">Start Date</label>
+            <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-medium mb-1">End Date</label>
+            <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-sm btn-primary w-100">Apply</button>
+            <a href="{{ url_for('reports.admin_reports') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="exampro-card p-3">
+    <h2 class="h6 fw-semibold text-navy mb-3">All Tests Summary</h2>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr><th>Test</th><th>Subject</th><th>Eligible</th><th>Attempts</th><th>Published / Pending</th><th>Avg Score</th><th>Avg %</th></tr>
+            </thead>
+            <tbody>
+                {% for r in data.test_rows %}
+                <tr>
+                    <td class="fw-medium">{{ r.test.title }}</td>
+                    <td class="small">{{ r.test.subject.code }}</td>
+                    <td>{{ r.eligible_students }}</td>
+                    <td>{{ r.total_attempts }}</td>
+                    <td>{{ r.published_count }} / {{ r.pending_count }}</td>
+                    <td>{{ r.avg_score if r.avg_score is not none else '-' }}</td>
+                    <td>{{ (r.avg_percentage ~ '%') if r.avg_percentage is not none else '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-3">No tests found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

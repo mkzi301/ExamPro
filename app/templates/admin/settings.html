@@ -1,0 +1,28 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}System Settings — ExamPro{% endblock %}
+
+{% block content %}
+<h1 class="h4 fw-bold text-navy mb-3">System Settings</h1>
+
+<div class="exampro-card p-4" style="max-width: 720px;">
+    <form method="POST" action="{{ url_for('admin.settings') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+            <label for="session_timeout_minutes" class="form-label fw-medium">Session Inactivity Timeout (Minutes)</label>
+            <input type="number" class="form-control" id="session_timeout_minutes" name="session_timeout_minutes"
+                   min="5" max="240" value="{{ session_timeout }}" required>
+            <div class="form-text">Users inactive longer than this duration will be automatically signed out (5–240 minutes).</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="default_exam_instructions" class="form-label fw-medium">Default Exam Instructions</label>
+            <textarea class="form-control" id="default_exam_instructions" name="default_exam_instructions"
+                      rows="6">{{ default_instructions }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+    </form>
+</div>
+{% endblock %}
+

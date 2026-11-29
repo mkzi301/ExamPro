@@ -1,0 +1,43 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}Attempt Review — {{ attempt.student.full_name }} | ExamPro{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 fw-bold text-navy mb-0">{{ attempt.student.full_name }} — {{ test.title }}</h1>
+        <p class="text-muted small mb-0">{{ attempt.student.email }} | Status: {{ attempt.status }} | Tab Switches: {{ attempt.tab_switch_count }}</p>
+    </div>
+    <a href="{{ url_for('teacher.test_results', test_id=test.id) }}" class="btn btn-sm btn-outline-secondary">Back to Submissions</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="exampro-card p-3"><div class="stat-label">Final Score</div><div class="stat-value">{{ result.final_score }} / {{ result.total_marks }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="exampro-card p-3"><div class="stat-label">Percentage</div><div class="stat-value">{{ result.percentage }}%</div></div></div>
+    <div class="col-6 col-md-3"><div class="exampro-card p-3"><div class="stat-label">Negative Deduction</div><div class="stat-value text-danger">-{{ result.negative_deduction }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="exampro-card p-3"><div class="stat-label">Correct / Wrong / Unans.</div><div class="stat-value fs-5">{{ result.correct_count }} / {{ result.incorrect_count }} / {{ result.unattempted_count }}</div></div></div>
+</div>
+
+<div class="exampro-card p-3">
+    <h2 class="h6 fw-semibold text-navy mb-3">Question-Wise Review</h2>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr><th>#</th><th>Question</th><th>Selected</th><th>Correct</th><th>Outcome</th><th class="text-end">Marks</th></tr>
+            </thead>
+            <tbody>
+                {% for item in breakdown %}
+                <tr>
+                    <td>{{ item.number }}</td>
+                    <td>{{ item.question_text }}</td>
+                    <td>{{ item.selected or '-' }}</td>
+                    <td>{{ item.correct }}</td>
+                    <td class="text-capitalize small">{{ item.outcome }}</td>
+                    <td class="text-end fw-medium">{{ item.marks }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

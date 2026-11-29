@@ -1,0 +1,105 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Admin Dashboard — ExamPro{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h4 fw-bold text-navy mb-0">Admin Dashboard</h1>
+        <p class="text-muted small mb-0">Overview of users, student approvals, academics, and recent activity.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.approvals') }}" class="btn btn-sm btn-outline-primary">
+            Pending Approvals ({{ stats.pending_students }})
+        </a>
+        <a href="{{ url_for('admin.users') }}" class="btn btn-sm btn-primary">Manage Users</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="exampro-card p-3">
+            <div class="stat-label">Total Users</div>
+            <div class="stat-value">{{ stats.total_users }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="exampro-card p-3">
+            <div class="stat-label">Pending Approvals</div>
+            <div class="stat-value text-warning">{{ stats.pending_students }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="exampro-card p-3">
+            <div class="stat-label">Active Teachers</div>
+            <div class="stat-value">{{ stats.active_teachers }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="exampro-card p-3">
+            <div class="stat-label">Courses / Subjects</div>
+            <div class="stat-value">{{ stats.courses }} / {{ stats.subjects }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="exampro-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-semibold text-navy mb-0">Pending Student Registrations</h2>
+                <a href="{{ url_for('admin.approvals') }}" class="small text-decoration-none">View all</a>
+            </div>
+            {% if pending_list %}
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr><th>Name</th><th>Email</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for s in pending_list %}
+                            <tr>
+                                <td>{{ s.full_name }}</td>
+                                <td class="small text-muted">{{ s.email }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('admin.approve_student', user_id=s.id) }}" class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted small mb-0">No pending student registrations.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="exampro-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-semibold text-navy mb-0">Recent System Activity</h2>
+                <a href="{{ url_for('admin.logs') }}" class="small text-decoration-none">View all</a>
+            </div>
+            {% if recent_logs %}
+                <ul class="list-group list-group-flush small">
+                    {% for log in recent_logs %}
+                    <li class="list-group-item px-0 d-flex justify-content-between gap-2">
+                        <div>
+                            <span class="fw-semibold">{{ log.action }}</span>
+                            {% if log.details %}<span class="text-muted">— {{ log.details }}</span>{% endif %}
+                        </div>
+                        <span class="text-muted text-nowrap">{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted small mb-0">No activity recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

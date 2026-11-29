@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+
+{% block sidebar_nav %}
+<a class="nav-link {% if request.endpoint == 'teacher.dashboard' %}active{% endif %}" href="{{ url_for('teacher.dashboard') }}">
+    <i class="bi bi-speedometer2 me-2"></i>Dashboard
+</a>
+<a class="nav-link {% if request.endpoint in ['teacher.questions', 'teacher.add_question', 'teacher.edit_question', 'teacher.import_questions_csv'] %}active{% endif %}" href="{{ url_for('teacher.questions') }}">
+    <i class="bi bi-collection me-2"></i>Question Bank
+</a>
+<a class="nav-link {% if request.endpoint in ['teacher.tests', 'teacher.create_test', 'teacher.manage_test_questions'] %}active{% endif %}" href="{{ url_for('teacher.tests') }}">
+    <i class="bi bi-file-earmark-text me-2"></i>Tests
+</a>
+<a class="nav-link {% if request.endpoint in ['teacher.results', 'teacher.test_results', 'teacher.review_attempt'] %}active{% endif %}" href="{{ url_for('teacher.results') }}">
+    <i class="bi bi-award me-2"></i>Results
+</a>
+<a class="nav-link {% if request.endpoint in ['reports.teacher_reports', 'reports.teacher_test_detail'] %}active{% endif %}" href="{{ url_for('reports.teacher_reports') }}">
+    <i class="bi bi-bar-chart-line me-2"></i>Reports &amp; Analytics
+</a>
+{% endblock %}
+

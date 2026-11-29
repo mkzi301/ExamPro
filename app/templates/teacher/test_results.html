@@ -1,0 +1,70 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}{{ test.title }} Results — ExamPro{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h4 fw-bold text-navy mb-0">{{ test.title }} — Submissions</h1>
+        <p class="text-muted small mb-0">{{ test.subject.code }} — {{ test.subject.name }} | Total Marks: {{ test.total_marks }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('teacher.results') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+        {% if test.results_published %}
+        <form method="POST" action="{{ url_for('teacher.withhold_results', test_id=test.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-warning">Withhold Results</button>
+        </form>
+        {% else %}
+        <form method="POST" action="{{ url_for('teacher.publish_results', test_id=test.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-success">Publish Results</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="exampro-card p-3">
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Status</th>
+                    <th>Tab Switches</th>
+                    <th>Correct / Wrong / Unans.</th>
+                    <th>Score</th>
+                    <th>%</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td>
+                        <div class="fw-medium">{{ row.attempt.student.full_name }}</div>
+                        <div class="small text-muted">{{ row.attempt.student.email }}</div>
+                    </td>
+                    <td>
+                        {% if row.attempt.status == 'submitted' %}
+                            <span class="status-badge status-live">Submitted</span>
+                        {% else %}
+                            <span class="status-badge status-pending">Timed Out</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ row.attempt.tab_switch_count }}</td>
+                    <td class="small">{{ row.result.correct_count }} / {{ row.result.incorrect_count }} / {{ row.result.unattempted_count }}</td>
+                    <td class="fw-semibold">{{ row.result.final_score }} / {{ row.result.total_marks }}</td>
+                    <td>{{ row.result.percentage }}%</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('teacher.review_attempt', attempt_id=row.attempt.id) }}" class="btn btn-sm btn-outline-primary">Review</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-3">No submitted attempts yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

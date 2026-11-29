@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+
+{% block sidebar_nav %}
+<a class="nav-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}" href="{{ url_for('student.dashboard') }}">
+    <i class="bi bi-speedometer2 me-2"></i>Dashboard
+</a>
+{% endblock %}
+

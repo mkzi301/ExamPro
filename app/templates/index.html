@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}ExamPro — Smart Online Examination{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 980px;">
+    <div class="exampro-card p-4 p-md-5 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+                <span class="status-badge status-live mb-2 d-inline-block">Portal Ready</span>
+                <h1 class="h3 fw-bold text-navy mb-1">ExamPro: Smart Online Examination</h1>
+                <p class="text-muted mb-0">
+                    A focused, role-based examination portal for Admins, Teachers, and Students.
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.role == 'admin' %}
+                        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary">Go to Admin Dashboard</a>
+                    {% elif current_user.role == 'teacher' %}
+                        <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-primary">Go to Teacher Dashboard</a>
+                    {% else %}
+                        <a href="{{ url_for('student.dashboard') }}" class="btn btn-primary">Go to Student Dashboard</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Sign In</a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary">Student Registration</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <hr class="my-4">
+
+        <div class="row g-3 text-center mb-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-box p-3">
+                    <div class="stat-value">{{ stats.courses }}</div>
+                    <div class="stat-label">Courses</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-box p-3">
+                    <div class="stat-value">{{ stats.subjects }}</div>
+                    <div class="stat-label">Subjects</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-box p-3">
+                    <div class="stat-value">{{ stats.questions }}</div>
+                    <div class="stat-label">Active Questions</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-box p-3">
+                    <div class="stat-value">{{ stats.tests }}</div>
+                    <div class="stat-label">Tests</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="border rounded p-3 h-100 bg-white">
+                    <h2 class="h6 fw-semibold text-navy"><i class="bi bi-shield-lock me-1"></i> Admin</h2>
+                    <p class="small text-muted mb-0">Manage users, approve student registrations, configure courses, subjects, and exam settings.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="border rounded p-3 h-100 bg-white">
+                    <h2 class="h6 fw-semibold text-navy"><i class="bi bi-journal-check me-1"></i> Teacher</h2>
+                    <p class="small text-muted mb-0">Build question banks, import MCQs via CSV, schedule tests, review attempts, and publish results.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="border rounded p-3 h-100 bg-white">
+                    <h2 class="h6 fw-semibold text-navy"><i class="bi bi-laptop me-1"></i> Student</h2>
+                    <p class="small text-muted mb-0">Take timed exams in a distraction-free interface with autosave, mark-for-review, and published results.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-info mt-4 mb-0 small">
+            <i class="bi bi-info-circle me-1"></i>
+            <strong>Authentication &amp; Admin Portal Active:</strong> Sign in with your role account or register as a new student (pending admin approval).
+        </div>
+    </div>
+</div>
+{% endblock %}
+

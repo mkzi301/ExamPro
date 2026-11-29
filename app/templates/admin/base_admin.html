@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+
+{% block sidebar_nav %}
+<a class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+    <i class="bi bi-speedometer2 me-2"></i>Dashboard
+</a>
+<a class="nav-link {% if request.endpoint in ['admin.users', 'admin.edit_user'] %}active{% endif %}" href="{{ url_for('admin.users') }}">
+    <i class="bi bi-people me-2"></i>Users
+</a>
+<a class="nav-link {% if request.endpoint == 'admin.approvals' %}active{% endif %}" href="{{ url_for('admin.approvals') }}">
+    <i class="bi bi-person-check me-2"></i>Student Approvals
+</a>
+<a class="nav-link {% if request.endpoint == 'admin.academics' %}active{% endif %}" href="{{ url_for('admin.academics') }}">
+    <i class="bi bi-book me-2"></i>Courses &amp; Subjects
+</a>
+<a class="nav-link {% if request.endpoint == 'admin.settings' %}active{% endif %}" href="{{ url_for('admin.settings') }}">
+    <i class="bi bi-gear me-2"></i>System Settings
+</a>
+<a class="nav-link {% if request.endpoint == 'admin.logs' %}active{% endif %}" href="{{ url_for('admin.logs') }}">
+    <i class="bi bi-clock-history me-2"></i>Activity Logs
+</a>
+<a class="nav-link {% if request.endpoint == 'reports.admin_reports' %}active{% endif %}" href="{{ url_for('reports.admin_reports') }}">
+    <i class="bi bi-bar-chart-line me-2"></i>System Reports
+</a>
+{% endblock %}
+

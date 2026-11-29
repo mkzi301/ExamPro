@@ -1,0 +1,106 @@
+:root {
+    --exampro-navy: #14284b;
+    --exampro-navy-light: #1e3a6d;
+    --exampro-bg: #f4f6f9;
+    --exampro-border: #dce2ec;
+    --exampro-primary: #2563eb;
+    --exampro-text: #1f2937;
+}
+
+body.exampro-body {
+    background-color: var(--exampro-bg);
+    color: var(--exampro-text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+}
+
+.exampro-topbar {
+    background-color: var(--exampro-navy);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    min-height: 56px;
+}
+
+.exampro-sidebar {
+    background-color: var(--exampro-navy-light);
+    min-height: calc(100vh - 56px);
+    color: #e5e7eb;
+}
+
+.exampro-sidebar .nav-link {
+    color: #dbe4f3;
+    border-radius: 6px;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.92rem;
+}
+
+.exampro-sidebar .nav-link:hover,
+.exampro-sidebar .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+.text-navy {
+    color: var(--exampro-navy);
+}
+
+.exampro-card {
+    background-color: #ffffff;
+    border: 1px solid var(--exampro-border);
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+}
+
+.stat-box {
+    background-color: #f8fafc;
+    border: 1px solid var(--exampro-border);
+    border-radius: 6px;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--exampro-navy);
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+/* Consistent Status Labels */
+.status-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    display: inline-block;
+}
+
+.status-upcoming {
+    background-color: #e0f2fe;
+    color: #0369a1;
+}
+
+.status-live {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.status-completed,
+.status-published {
+    background-color: #e2e8f0;
+    color: #334155;
+}
+
+.status-pending {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.status-blocked {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+

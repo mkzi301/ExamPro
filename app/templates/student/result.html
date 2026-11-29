@@ -1,0 +1,90 @@
+{% extends "student/base_student.html" %}
+{% block title %}Result — {{ test.title }} | ExamPro{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 fw-bold text-navy mb-0">{{ test.title }} — Result</h1>
+        <p class="text-muted small mb-0">{{ test.subject.code }} — {{ test.subject.name }}</p>
+    </div>
+    <a href="{{ url_for('student.dashboard') }}" class="btn btn-sm btn-outline-secondary">Back to Dashboard</a>
+</div>
+
+{% if not is_published %}
+<div class="exampro-card p-4 text-center my-4" style="max-width: 600px;">
+    <span class="status-badge status-pending mb-2">Pending Review</span>
+    <h2 class="h5 fw-semibold text-navy mb-2">Your result is being reviewed.</h2>
+    <p class="text-muted small mb-0">
+        Your exam ({{ attempt.status|replace('_', ' ')|title }}) has been recorded. Your score and answer breakdown will appear here once published by your teacher.
+    </p>
+</div>
+{% else %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="exampro-card p-3">
+            <div class="stat-label">Marks Obtained</div>
+            <div class="stat-value">{{ result.final_score }} / {{ result.total_marks }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="exampro-card p-3">
+            <div class="stat-label">Percentage</div>
+            <div class="stat-value">{{ result.percentage }}%</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="exampro-card p-3">
+            <div class="stat-label">Correct</div>
+            <div class="stat-value text-success">{{ result.correct_count }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="exampro-card p-3">
+            <div class="stat-label">Incorrect</div>
+            <div class="stat-value text-danger">{{ result.incorrect_count }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="exampro-card p-3">
+            <div class="stat-label">Unanswered</div>
+            <div class="stat-value text-muted">{{ result.unattempted_count }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="exampro-card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-semibold text-navy mb-0">Question-Wise Feedback</h2>
+        <span class="status-badge status-published">Published</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr><th>#</th><th>Question</th><th>Your Answer</th><th>Correct Answer</th><th>Status</th><th class="text-end">Marks</th></tr>
+            </thead>
+            <tbody>
+                {% for item in breakdown %}
+                <tr>
+                    <td>{{ item.number }}</td>
+                    <td>{{ item.question_text }}</td>
+                    <td>{% if item.selected %}{{ item.selected }}. {{ item.options[item.selected] }}{% else %}<span class="text-muted">Unanswered</span>{% endif %}</td>
+                    <td>{{ item.correct }}. {{ item.options[item.correct] }}</td>
+                    <td>
+                        {% if item.outcome == 'correct' %}
+                            <span class="status-badge status-live">Correct</span>
+                        {% elif item.outcome == 'incorrect' %}
+                            <span class="status-badge status-blocked">Incorrect</span>
+                        {% else %}
+                            <span class="status-badge status-completed">Unanswered</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end fw-medium">{{ item.marks }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+

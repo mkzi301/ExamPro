@@ -1,0 +1,145 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Manage Users — ExamPro{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold text-navy mb-0">User Management</h1>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="exampro-card p-3">
+            <h2 class="h6 fw-semibold text-navy mb-3">Create New User</h2>
+            <form method="POST" action="{{ url_for('admin.create_user') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-2">
+                    <label class="form-label small fw-medium">Full Name</label>
+                    <input type="text" name="full_name" class="form-control form-control-sm" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-medium">Email</label>
+                    <input type="email" name="email" class="form-control form-control-sm" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-medium">Role</label>
+                    <select name="role" class="form-select form-select-sm" required>
+                        <option value="teacher">Teacher</option>
+                        <option value="student">Student</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-medium">Enrollment No. (Students)</label>
+                    <input type="text" name="enrollment_no" class="form-control form-control-sm">
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-medium">Course</label>
+                        <select name="course_id" class="form-select form-select-sm">
+                            <option value="">None</option>
+                            {% for c in courses %}
+                            <option value="{{ c.id }}">{{ c.code }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-medium">Semester</label>
+                        <select name="semester_id" class="form-select form-select-sm">
+                            <option value="">None</option>
+                            {% for s in semesters %}
+                            <option value="{{ s.id }}">{{ s.course.code }} - {{ s.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-medium">Initial Password</label>
+                    <input type="password" name="password" class="form-control form-control-sm" minlength="8" required>
+                    <div class="form-text">Min 8 chars, upper, lower, digit, special.</div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm w-100">Create User</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="exampro-card p-3">
+            <form method="GET" action="{{ url_for('admin.users') }}" class="row g-2 mb-3">
+                <div class="col-sm-4">
+                    <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Search name or email...">
+                </div>
+                <div class="col-sm-3">
+                    <select name="role" class="form-select form-select-sm">
+                        <option value="">All Roles</option>
+                        <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+                        <option value="teacher" {% if role_filter == 'teacher' %}selected{% endif %}>Teacher</option>
+                        <option value="student" {% if role_filter == 'student' %}selected{% endif %}>Student</option>
+                    </select>
+                </div>
+                <div class="col-sm-3">
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">All Statuses</option>
+                        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="blocked" {% if status_filter == 'blocked' %}selected{% endif %}>Blocked</option>
+                    </select>
+                </div>
+                <div class="col-sm-2">
+                    <button type="submit" class="btn btn-sm btn-outline-primary w-100">Filter</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td class="fw-medium">{{ u.full_name }}</td>
+                            <td class="small text-muted">{{ u.email }}</td>
+                            <td><span class="badge bg-light text-dark border text-uppercase">{{ u.role }}</span></td>
+                            <td>
+                                {% if u.status == 'active' %}
+                                    <span class="status-badge status-live">Active</span>
+                                {% elif u.status == 'pending' %}
+                                    <span class="status-badge status-pending">Pending Review</span>
+                                {% else %}
+                                    <span class="status-badge status-blocked">Blocked</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{{ url_for('admin.edit_user', user_id=u.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                {% if u.id != current_user.id %}
+                                <form method="POST" action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm {% if u.status == 'active' %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                                        {% if u.status == 'active' %}Block{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin.delete_user', user_id=u.id) }}" class="d-inline"
+                                      onsubmit="return confirm('Delete this user?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">No users found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

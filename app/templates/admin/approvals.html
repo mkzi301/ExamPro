@@ -1,0 +1,52 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Student Approvals — ExamPro{% endblock %}
+
+{% block content %}
+<h1 class="h4 fw-bold text-navy mb-3">Pending Student Registrations</h1>
+
+<div class="exampro-card p-3">
+    {% if pending_students %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Enrollment No.</th>
+                    <th>Course / Semester</th>
+                    <th>Registered</th>
+                    <th class="text-end">Decision</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in pending_students %}
+                <tr>
+                    <td class="fw-medium">{{ s.full_name }}</td>
+                    <td class="small">{{ s.email }}</td>
+                    <td>{{ s.enrollment_no or '-' }}</td>
+                    <td class="small">
+                        {{ s.course.code if s.course else '-' }} / {{ s.semester.name if s.semester else '-' }}
+                    </td>
+                    <td class="small text-muted">{{ s.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td class="text-end text-nowrap">
+                        <form method="POST" action="{{ url_for('admin.approve_student', user_id=s.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin.reject_student', user_id=s.id) }}" class="d-inline"
+                              onsubmit="return confirm('Reject and remove this registration?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">No pending student registrations at this time.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
